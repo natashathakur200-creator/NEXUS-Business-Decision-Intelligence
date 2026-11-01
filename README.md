@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 
 # NEXUS – Business Decision Intelligence
 
@@ -31,3 +32,7 @@ Under development – PGDM Business Analytics Project.
 
 ## Important Note
 The system provides analytical insights and decision support. Final business decisions remain with human users.
+=======
+# NEXUS-Business-Decision-Intelligence
+AI-Powered Business Root-Cause Analysis and Decision Support System
+>>>>>>> 9762210492d42a8ffef9f675c9d484ad4eabbe9d
