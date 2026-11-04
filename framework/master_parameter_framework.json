@@ -1,0 +1,36 @@
+{
+  "framework_name": "NEXUS Business Analytics Framework",
+  "version": "1.0",
+  "purpose": "Standardise business analysis, diagnostics, prediction and decision support.",
+  "analytical_dimensions": [
+    {"id": "D01", "name": "Overall Business Performance"},
+    {"id": "D02", "name": "Trend and Time-Series Analysis"},
+    {"id": "D03", "name": "Customer Analysis and Segmentation"},
+    {"id": "D04", "name": "Product and Service Performance"},
+    {"id": "D05", "name": "Revenue, Cost and Profitability"},
+    {"id": "D06", "name": "Channel and Operational Performance"},
+    {"id": "D07", "name": "Customer Experience and Satisfaction"},
+    {"id": "D08", "name": "Risk and Anomaly Detection"},
+    {"id": "D09", "name": "Root-Cause and Relationship Analysis"},
+    {"id": "D10", "name": "Business Forecasting"},
+    {"id": "D11", "name": "Predictive Modelling"},
+    {"id": "D12", "name": "Logical and Rule-Based Diagnostics"},
+    {"id": "D13", "name": "Market Basket and Association Analysis"},
+    {"id": "D14", "name": "Scenario and Sensitivity Analysis"},
+    {"id": "D15", "name": "Prescriptive Analytics and Decision Support"}
+  ],
+  "applicability_statuses": [
+    "Applicable",
+    "Partially applicable",
+    "Not applicable",
+    "Requires validation"
+  ],
+  "principles": [
+    "Use only evidence available in the uploaded dataset.",
+    "Do not invent metrics or findings.",
+    "Correlation does not establish causation.",
+    "Distinguish observed facts from hypotheses.",
+    "Disclose data limitations and prediction uncertainty.",
+    "Keep final business decisions under human control."
+  ]
+}

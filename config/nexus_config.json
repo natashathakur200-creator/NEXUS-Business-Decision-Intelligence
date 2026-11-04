@@ -1,0 +1,33 @@
+﻿{
+  "project": {
+    "name": "NEXUS",
+    "full_name": "NEXUS - Business Decision Intelligence",
+    "version": "1.0.0",
+    "status": "Under Development"
+  },
+  "scenarios": {
+    "S01": "Sales / Revenue Decline",
+    "S02": "Customer Churn",
+    "S03": "Increase in Customer Complaints",
+    "S04": "Marketing Performance Analysis"
+  },
+  "ai": {
+    "provider": "Google Gemini",
+    "model": "gemini-2.5-flash",
+    "enabled_by_default": false,
+    "human_review_required": true
+  },
+  "analytics": {
+    "descriptive": true,
+    "diagnostic": true,
+    "predictive": true,
+    "prescriptive": true,
+    "market_basket": true
+  },
+  "governance": {
+    "no_invented_metrics": true,
+    "no_unsupported_causal_claims": true,
+    "disclose_data_limitations": true,
+    "human_decision_authority": true
+  }
+}

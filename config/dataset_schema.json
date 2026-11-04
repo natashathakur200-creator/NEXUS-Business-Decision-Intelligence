@@ -1,0 +1,22 @@
+{
+  "S01": {
+    "scenario": "Sales / Revenue Decline",
+    "required_columns": ["Order ID", "Order Date", "Sales"],
+    "optional_columns": ["Profit", "Quantity", "Discount", "Region", "Category", "Sub-Category", "Product Name", "Ship Date"]
+  },
+  "S02": {
+    "scenario": "Customer Churn",
+    "required_columns": ["customerID", "Churn"],
+    "optional_columns": ["tenure", "MonthlyCharges", "TotalCharges", "Contract", "PaymentMethod", "InternetService"]
+  },
+  "S03": {
+    "scenario": "Increase in Customer Complaints",
+    "required_columns": ["Complaint ID", "Date received", "Product"],
+    "optional_columns": ["Company", "Issue", "Sub-issue", "State", "Submitted via", "Timely response?", "Company response to consumer"]
+  },
+  "S04": {
+    "scenario": "Marketing Campaign Performance",
+    "required_columns": ["CustomerID", "CampaignChannel", "AdSpend", "Conversion"],
+    "optional_columns": ["CampaignType", "ClickThroughRate", "ConversionRate", "WebsiteVisits", "Income", "Age"]
+  }
+}

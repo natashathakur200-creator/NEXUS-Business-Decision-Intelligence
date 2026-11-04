@@ -1,0 +1,6 @@
+﻿{
+  "product_concentration_threshold_pct": 50,
+  "untimely_response_threshold_pct": 5,
+  "monthly_increase_threshold_pct": 20,
+  "threshold_note": "Provisional project thresholds. Validate against historical baselines and business context before operational use."
+}

@@ -1,0 +1,5 @@
+﻿{
+  "review_churn_rate_threshold": 30,
+  "high_churn_rate_threshold": 45,
+  "threshold_note": "Initial project review thresholds. They are configurable and should be validated against business context before operational use."
+}

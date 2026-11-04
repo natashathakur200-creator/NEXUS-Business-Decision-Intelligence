@@ -1,4 +1,10 @@
-
-streamlit==1.65.0
+﻿streamlit==1.65.0
 pandas
 numpy
+scikit-learn
+scipy
+matplotlib
+plotly
+google-genai
+openpyxl
+python-dateutil

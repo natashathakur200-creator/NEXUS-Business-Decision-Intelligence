@@ -1,0 +1,39 @@
+
+{
+  "configuration_name": "NEXUS Sales Diagnostic Thresholds",
+  "version": "1.0",
+  "thresholds": {
+    "revenue_decline": {
+      "medium": 5,
+      "high": 10,
+      "unit": "percentage",
+      "direction": "negative"
+    },
+    "profit_margin": {
+      "review_threshold": 10,
+      "high_risk_threshold": 5,
+      "unit": "percentage",
+      "direction": "below"
+    },
+    "regional_sales_concentration": {
+      "review_threshold": 50,
+      "unit": "percentage",
+      "direction": "above"
+    },
+    "discount_analysis": {
+      "high_discount_review_threshold": 0.3,
+      "unit": "discount_ratio",
+      "direction": "above"
+    }
+  },
+  "severity_levels": {
+    "low": "Monitor",
+    "medium": "Management Review",
+    "high": "Priority Investigation"
+  },
+  "governance": {
+    "thresholds_are_provisional": true,
+    "require_business_validation": true,
+    "do_not_present_thresholds_as_universal_standards": true
+  }
+}

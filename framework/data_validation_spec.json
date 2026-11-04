@@ -1,0 +1,69 @@
+{
+  "specification_name": "NEXUS Data Validation Specification",
+  "version": "1.0",
+  "validation_checks": [
+    {
+      "id": "V01",
+      "name": "File Format",
+      "purpose": "Check whether the uploaded file is supported.",
+      "severity": "Critical"
+    },
+    {
+      "id": "V02",
+      "name": "Required Columns",
+      "purpose": "Check whether required business fields are available.",
+      "severity": "Critical"
+    },
+    {
+      "id": "V03",
+      "name": "Missing Values",
+      "purpose": "Identify missing or blank values.",
+      "severity": "Warning"
+    },
+    {
+      "id": "V04",
+      "name": "Data Types",
+      "purpose": "Check whether columns have suitable data types.",
+      "severity": "Warning"
+    },
+    {
+      "id": "V05",
+      "name": "Duplicate Records",
+      "purpose": "Identify duplicate rows and investigate possible duplicate business identifiers.",
+      "severity": "Warning"
+    },
+    {
+      "id": "V06",
+      "name": "Invalid Numerical Values",
+      "purpose": "Identify non-numeric values, impossible values and unusual ranges.",
+      "severity": "Warning"
+    },
+    {
+      "id": "V07",
+      "name": "Date Validation",
+      "purpose": "Check date formats, invalid dates and available date coverage.",
+      "severity": "Warning"
+    },
+    {
+      "id": "V08",
+      "name": "Dataset Suitability",
+      "purpose": "Check whether the dataset supports the selected business scenario and requested analyses.",
+      "severity": "Critical"
+    }
+  ],
+  "validation_statuses": [
+    "Passed",
+    "Warning",
+    "Failed",
+    "Requires review"
+  ],
+  "data_handling_rules": [
+    "Never silently delete records.",
+    "Do not treat all missing values as errors.",
+    "Do not treat every repeated business identifier as a duplicate row.",
+    "Preserve valid negative financial values.",
+    "Report excluded or transformed records.",
+    "Block analysis when critical requirements are not met.",
+    "Identify analyses that are unavailable because required fields are missing."
+  ]
+}

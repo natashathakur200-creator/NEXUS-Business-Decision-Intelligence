@@ -1,0 +1,39 @@
+{
+  "scenarios": [
+    {
+      "id": "S01",
+      "name": "Sales / Revenue Decline",
+      "dataset": "Sample - Superstore.csv",
+      "dimensions": ["D01", "D02", "D04", "D05", "D06", "D08", "D09", "D10", "D11", "D12", "D13", "D14", "D15"],
+      "primary_kpis": ["Total Sales", "Total Profit", "Profit Margin", "Total Quantity", "Average Order Value"]
+    },
+    {
+      "id": "S02",
+      "name": "Customer Churn",
+      "dataset": "WA_Fn-UseC_-Telco-Customer-Churn.csv",
+      "dimensions": ["D01", "D03", "D05", "D06", "D07", "D08", "D09", "D11", "D12", "D14", "D15"],
+      "primary_kpis": ["Total Customers", "Churned Customers", "Churn Rate", "Retention Rate"]
+    },
+    {
+      "id": "S03",
+      "name": "Increase in Customer Complaints",
+      "dataset": "complaints.csv",
+      "dimensions": ["D01", "D02", "D03", "D06", "D07", "D08", "D09", "D10", "D11", "D12", "D14", "D15"],
+      "primary_kpis": ["Total Complaints", "Complaint Growth", "Timely Response Rate", "Company Complaint Volume"]
+    },
+    {
+      "id": "S04",
+      "name": "Marketing Campaign Performance",
+      "dataset": "digital_marketing_campaign_dataset.csv",
+      "dimensions": ["D01", "D03", "D04", "D05", "D06", "D08", "D09", "D11", "D12", "D14", "D15"],
+      "primary_kpis": ["Total Ad Spend", "Conversion Rate", "Click-Through Rate", "Website Visits"]
+    }
+  ],
+  "rules": {
+    "do_not_force_all_dimensions": true,
+    "validate_dataset_before_analysis": true,
+    "time_series_requires_valid_date_field": true,
+    "market_basket_requires_transaction_and_item_fields": true,
+    "predictions_require_suitable_features_and_validation": true
+  }
+}
