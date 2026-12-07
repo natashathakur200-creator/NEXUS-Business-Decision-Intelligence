@@ -490,24 +490,64 @@ with right:
             "business problem selected above."
         )
 
-        uploaded_file = st.file_uploader(
-            "Upload dataset",
-            type=["csv", "xlsx", "xls"],
-            label_visibility="collapsed"
-        )
+        uploaded_file = None
+        use_existing_complaints = False
 
-        if uploaded_file is None:
+        if business_problem == "Increase in Customer Complaints":
 
-            st.caption(
-                "Supported formats: CSV, XLSX, XLS"
+            data_source = st.radio(
+                "Choose data source",
+                [
+                    "Use existing CFPB complaints dataset",
+                    "Upload another dataset"
+                ],
+                key="complaints_data_source"
             )
+
+            use_existing_complaints = (
+                data_source == "Use existing CFPB complaints dataset"
+            )
+
+            if use_existing_complaints:
+                complaints_dataset = st.radio(
+                    "Select CFPB dataset",
+                    [
+                        "Development Sample (100,000 records)",
+                        "Full Dataset (18.85 million records)"
+                    ],
+                    index=0,
+                    key="cfpb_dataset_choice"
+                )
+
+                st.success(f"Selected: {complaints_dataset}")
+
+                if complaints_dataset.startswith("Development"):
+                    st.caption(
+                        "NEXUS will use the 100,000-record development sample."
+                    )
+                else:
+                    st.warning(
+                        "The full dataset contains approximately 18.85 million records "
+                        "and may take considerably longer to process."
+                    )
+            else:
+                uploaded_file = st.file_uploader(
+                    "Upload complaints dataset",
+                    type=["csv", "xlsx", "xls"],
+                    label_visibility="collapsed"
+                )
 
         else:
-
-            st.success(
-                f"Dataset ready · {uploaded_file.name}"
+            uploaded_file = st.file_uploader(
+                "Upload dataset",
+                type=["csv", "xlsx", "xls"],
+                label_visibility="collapsed"
             )
 
+        if uploaded_file is not None:
+            st.success(f"Dataset ready: {uploaded_file.name}")
+        elif not use_existing_complaints:
+            st.caption("Supported formats: CSV, XLSX, XLS")
 
 # ============================================================
 # START ANALYSIS
@@ -532,11 +572,14 @@ with button_col:
 # VALIDATION BEFORE ANALYSIS
 # ============================================================
 
-if start_analysis and uploaded_file is None:
+if (
+    start_analysis
+    and uploaded_file is None
+    and not use_existing_complaints
+):
 
     st.error(
-        "Please select a business problem and upload a dataset "
-        "before starting the analysis."
+        "Please select a data source before starting the analysis."
     )
 
 
@@ -559,6 +602,7 @@ if start_analysis and uploaded_file is not None:
         ):
 
             df = load_data(uploaded_file)
+
 
             validation = validate_data(df)
 
@@ -871,20 +915,108 @@ if start_analysis and uploaded_file is not None:
 
                 st.write("")
 
-                st.markdown(
-                    "### Executive Interpretation"
-                )
+                # NEXUS EXECUTIVE INTELLIGENCE
+                from src.nexus_engine import run_nexus_decision_engine
 
-                st.info(
-                    """
-                    This analysis identifies observable differences
-                    across the available business dimensions.
+                st.markdown("### NEXUS Executive Intelligence")
+                st.caption("Evidence-based business analysis with AI-assisted management interpretation.")
 
-                    The findings should be interpreted as evidence
-                    for management investigation rather than as
-                    confirmed causal explanations.
-                    """
-                )
+                with st.spinner("NEXUS is preparing the executive report..."):
+                    nexus_output = run_nexus_decision_engine(
+                        df,
+                        "S01",
+                        use_ai=True
+                    )
+
+                nexus_report = nexus_output["report"]
+                executive_summary = nexus_report.get("executive_summary", {})
+                key_metrics = executive_summary.get("key_metrics", {})
+
+                metric_columns = st.columns(4)
+
+                metric_display = [
+                    ("Total Sales", "Total Sales"),
+                    ("Total Profit", "Total Profit"),
+                    ("Profit Margin", "Profit Margin (%)"),
+                    ("Distinct Orders", "Distinct Orders")
+                ]
+
+                for column, (label, metric_key) in zip(metric_columns, metric_display):
+                    value = key_metrics.get(metric_key)
+                    with column:
+                        if value is not None:
+                            if metric_key == "Profit Margin (%)":
+                                st.metric(label, f"{value:.2f}%")
+                            elif metric_key == "Distinct Orders":
+                                st.metric(label, f"{value:,.0f}")
+                            else:
+                                st.metric(label, f"{value:,.2f}")
+                        else:
+                            st.metric(label, "Not available")
+
+                st.markdown("#### Key Diagnostic Findings")
+
+                findings = nexus_report.get("diagnostic_findings", [])
+
+                if findings:
+                    for finding in findings:
+                        severity = str(finding.get("severity", "Information"))
+                        st.warning(
+                            f"**{finding.get('rule_name', 'Finding')} ? {severity}**\n\n"
+                            f"{finding.get('interpretation', 'No interpretation available.')}\n\n"
+                            f"**Evidence:** {finding.get('evidence', 'Not available.')}"
+                        )
+                else:
+                    st.info("No rule-based diagnostic findings were identified.")
+
+                st.markdown("#### Gemini Management Interpretation")
+
+                if nexus_output.get("ai_insights"):
+                    validation = nexus_output.get("ai_validation") or {}
+                    if validation.get("valid"):
+                        st.success("AI response structure validated.")
+                    else:
+                        st.warning(
+                            "AI response requires additional review. Missing sections: "
+                            + ", ".join(validation.get("missing_sections", []))
+                        )
+
+                    st.info(
+                        "AI-generated decision support only. All findings and actions "
+                        "must be reviewed and approved by a human manager."
+                    )
+
+                    with st.container(border=True):
+                        formatted_ai_response = nexus_output["ai_insights"].replace("$", r"\$")
+                        st.markdown(formatted_ai_response)
+
+                    st.caption("Source: Gemini AI | Status: Pending human review")
+
+                elif nexus_output.get("ai_error"):
+                    st.warning(nexus_output["ai_error"])
+                    st.info("The Python-based business analysis remains available.")
+                else:
+                    st.info("AI interpretation was not generated.")
+
+                st.markdown("#### Python Rule-Based Management Recommendations")
+
+                recommendations = nexus_report.get("management_recommendations", [])
+
+                if recommendations:
+                    for index, recommendation in enumerate(recommendations, start=1):
+                        st.write(f"**{index}.** {recommendation}")
+                else:
+                    st.info(
+                        "No rule-based recommendations were generated by the Python "
+                        "rules for this analysis."
+                    )
+
+                with st.expander("View NEXUS technical evidence"):
+                    st.write("**Analysis scenario:**", nexus_report.get("scenario"))
+                    st.write("**Diagnostic count:**", executive_summary.get("diagnostic_count", 0))
+                    st.write("**Recommendation count:**", executive_summary.get("recommendation_count", 0))
+                    st.write("**Approval status:**", nexus_output.get("approval_status"))
+                    st.json(nexus_report.get("governance", {}))
 
 
             # =================================================
@@ -1285,6 +1417,203 @@ if start_analysis and uploaded_file is not None:
             "The analysis could not be completed."
         )
 
+        st.exception(error)
+
+
+# ============================================================
+# LARGE CFPB COMPLAINTS DATASET WORKFLOW
+# ============================================================
+
+if start_analysis and use_existing_complaints:
+
+    from pathlib import Path
+    from src.nexus_engine import run_nexus_decision_engine_from_file
+
+    data_folder = Path(__file__).resolve().parent / "data"
+
+   if complaints_dataset.startswith("Development"):
+    complaints_path = data_folder / "complaints_sample.csv"
+else:
+    complaints_path = data_folder / "complaints.csv"
+
+    # Use the sample dataset when the full dataset is unavailable
+    if not complaints_path.is_file():
+        complaints_path = data_folder / "complaints_sample.csv"
+
+    try:
+        if not complaints_path.is_file():
+            st.error(
+                f"Complaints dataset not found: {complaints_path}"
+            )
+        else:
+            st.divider()
+            st.markdown("### NEXUS Complaints Analysis")
+
+            with st.spinner(
+                f"Processing {complaints_dataset} in chunks..."
+            ):
+                nexus_output = run_nexus_decision_engine_from_file(
+                    complaints_path,
+                    "S03",
+                    use_ai=False,
+                    chunksize=200000
+                )
+
+            report = nexus_output["report"]
+            summary = report["executive_summary"]["key_metrics"]
+
+            st.success("Complaints analysis completed.")
+
+            metric_1, metric_2, metric_3 = st.columns(3)
+
+            with metric_1:
+                st.metric(
+                    "Total complaints",
+                    f'{summary.get("total_complaints", 0):,}'
+                )
+
+            with metric_2:
+                st.metric(
+                    "Products covered",
+                    f'{summary.get("products_covered", 0):,}'
+                )
+
+            with metric_3:
+                st.metric(
+                    "Records with valid dates",
+                    f'{summary.get("records_with_valid_dates", 0):,}'
+                )
+
+            st.markdown("### Complaint patterns at a glance")
+
+            product_data = report["analytical_results"].get("product_analysis")
+            company_data = report["analytical_results"].get("company_analysis")
+            state_data = report["analytical_results"].get("state_analysis")
+            monthly_data = report["analytical_results"].get("monthly_trends")
+
+            chart_left, chart_right = st.columns(2)
+
+            with chart_left:
+                st.markdown("**Products generating the most complaints**")
+                if product_data is not None and not product_data.empty:
+                    st.bar_chart(
+                        product_data.head(10).set_index("Product")["Complaint_Count"],
+                        horizontal=True
+                    )
+
+            with chart_right:
+                st.markdown("**Companies with the highest complaint volumes**")
+                if company_data is not None and not company_data.empty:
+                    st.bar_chart(
+                        company_data.head(10).set_index("Company")["Complaint_Count"],
+                        horizontal=True
+                    )
+
+            chart_left, chart_right = st.columns(2)
+
+            with chart_left:
+                st.markdown("**States with the highest complaint volumes**")
+                if state_data is not None and not state_data.empty:
+                    st.bar_chart(
+                        state_data.head(10).set_index("State")["Complaint_Count"],
+                        horizontal=True
+                    )
+
+            with chart_right:
+                st.markdown("**Monthly complaint volume**")
+                if monthly_data is not None and not monthly_data.empty:
+                    trend_data = monthly_data.copy()
+                    trend_data["Month"] = trend_data["Month"].astype(str)
+                    st.line_chart(
+                        trend_data.set_index("Month")["Complaint_Count"]
+                    )
+                    if trend_data["Month"].iloc[-1].endswith("-11"):
+                        st.warning(
+                            "The latest November period may be incomplete. "
+                            "Do not compare it directly with full months."
+                        )
+
+            st.markdown("### What needs management attention?")
+
+            findings = report.get("diagnostic_findings", [])
+            recommendations = report.get(
+                "management_recommendations", []
+            )
+
+            if findings:
+                for index, finding in enumerate(findings, start=1):
+                    with st.container(border=True):
+                        if isinstance(finding, dict):
+                            st.markdown(
+                                f"**{index}. {finding.get('rule', 'Business finding')}**"
+                            )
+                            st.caption(
+                                f"Severity: {finding.get('severity', 'Review')}"
+                            )
+                            st.write(
+                                finding.get(
+                                    "evidence",
+                                    "Further investigation is recommended."
+                                )
+                            )
+                        else:
+                            st.markdown(f"**Finding {index}**")
+                            st.write(finding)
+            else:
+                st.info(
+                    "No diagnostic findings were generated "
+                    "from the available checks."
+                )
+
+            st.markdown("### Suggested management actions")
+
+            if recommendations:
+                for index, recommendation in enumerate(
+                    recommendations, start=1
+                ):
+                    with st.container(border=True):
+                        if isinstance(recommendation, dict):
+                            st.markdown(
+                                f"**Action {index}: "
+                                f"{recommendation.get('area', 'Management review')}**"
+                            )
+                            st.caption(
+                                f"Priority: {recommendation.get('priority', 'Review')}"
+                            )
+                            st.write(
+                                recommendation.get(
+                                    "recommended_action",
+                                    "Investigate the finding and validate the appropriate action."
+                                )
+                            )
+                            st.markdown(
+                                "**What to monitor**"
+                            )
+                            st.write(
+                                recommendation.get(
+                                    "monitoring_kpi",
+                                    "Monitor the relevant business performance indicator."
+                                )
+                            )
+                        else:
+                            st.markdown(f"**Action {index}**")
+                            st.write(recommendation)
+            else:
+                st.info("No recommendations were generated.")
+
+            st.caption(
+                "Findings are based on observed data patterns. "
+                "They do not establish causation. "
+                "Management decisions require human review."
+            )
+
+            with st.expander("See analytical evidence"):
+                st.json(report.get("analytical_results", {}))
+                st.write("Data applicability")
+                st.json(report.get("parameter_applicability", []))
+
+    except Exception as error:
+        st.error("The complaints analysis could not be completed.")
         st.exception(error)
 
 

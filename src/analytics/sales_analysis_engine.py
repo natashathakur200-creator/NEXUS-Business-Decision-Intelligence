@@ -10,7 +10,6 @@ from src.analytics.sales_performance_engine import (
 )
 
 from src.analytics.sales_trend_engine import analyze_sales_trends
-
 from src.diagnostics.sales_diagnostic_engine import run_sales_diagnostics
 
 from src.diagnostics.sales_contribution_engine import (
@@ -26,7 +25,6 @@ from src.diagnostics.sales_profitability_engine import (
 )
 
 from src.diagnostics.discount_analysis_engine import analyze_discount_impact
-
 from src.diagnostics.sales_anomaly_engine import detect_sales_anomalies
 
 from src.analytics.customer_analysis_engine import (
@@ -36,13 +34,15 @@ from src.analytics.customer_analysis_engine import (
 
 from src.analytics.market_basket_engine import analyze_market_basket
 
+from src.recommendations.sales_recommendation_engine import (
+    generate_sales_recommendations
+)
+
 
 def run_sales_analysis(df):
     """
     Central coordinator for the NEXUS Sales scenario.
-
-    Each module performs its own analysis.
-    This function combines the results.
+    Combines analytics, diagnostics and management recommendations.
     """
 
     results = {
@@ -67,5 +67,10 @@ def run_sales_analysis(df):
         "customer_metrics": calculate_customer_metrics(df),
         "market_basket": analyze_market_basket(df)
     }
+
+    # Generate evidence-linked management recommendations
+    results["management_recommendations"] = (
+        generate_sales_recommendations(results)
+    )
 
     return results

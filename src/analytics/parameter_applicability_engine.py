@@ -10,16 +10,27 @@ def load_master_framework():
         return json.load(file)
 
 
-def assess_parameter_applicability(df):
+def assess_parameter_applicability(df=None, columns=None):
     framework = load_master_framework()
-    dimensions = framework.get("dimensions", [])
+
+    if columns is None:
+        if df is None:
+            raise ValueError("Provide a DataFrame or column names.")
+        columns = df.columns
+
+    available_columns = set(columns)
+
+    dimensions = framework.get(
+        "analytical_dimensions",
+        framework.get("dimensions", [])
+    )
 
     results = []
 
     for dimension in dimensions:
         required = dimension.get("required_fields", [])
-        available = [field for field in required if field in df.columns]
-        missing = [field for field in required if field not in df.columns]
+        available = [field for field in required if field in available_columns]
+        missing = [field for field in required if field not in available_columns]
 
         if not required:
             status = "Requires validation"
@@ -39,4 +50,3 @@ def assess_parameter_applicability(df):
         })
 
     return results
-

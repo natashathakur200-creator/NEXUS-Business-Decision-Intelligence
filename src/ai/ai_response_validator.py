@@ -17,10 +17,23 @@ def validate_ai_response(response):
             "message": "AI response is empty or invalid."
         }
 
-    missing = [
-        section for section in REQUIRED_SECTIONS
-        if section.lower() not in response.lower()
-    ]
+    section_aliases = {
+        "Recommended Management Actions": [
+            "Recommended Management Actions",
+            "Suggested Management Actions"
+        ]
+    }
+
+    missing = []
+
+    for section in REQUIRED_SECTIONS:
+        accepted_headings = section_aliases.get(section, [section])
+
+        if not any(
+            heading.lower() in response.lower()
+            for heading in accepted_headings
+        ):
+            missing.append(section)
 
     return {
         "valid": len(missing) == 0,

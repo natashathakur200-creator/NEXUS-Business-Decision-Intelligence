@@ -1,13 +1,24 @@
-
 .venv/
 __pycache__/
 *.pyc
 
 .streamlit/secrets.toml
+.env
 
-data/
+# Ignore data folder by default
+data/*
+
+# Include only deployment sample datasets
+!data/complaints_sample.csv
+!data/Sample - Superstore.csv
+!data/WA_Fn-UseC_-Telco-Customer-Churn.csv
+!data/digital_marketing_campaign_dataset.csv
+
+# Ignore large and temporary files
 *.sqlite
 *.db
 
 .DS_Store
-.env
+
+# Ignore backup scripts
+app_backup_*.py
