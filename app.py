@@ -1422,19 +1422,17 @@ if start_analysis and uploaded_file is not None:
 
 # ============================================================
 # LARGE CFPB COMPLAINTS DATASET WORKFLOW
-# ============================================================
 
-if start_analysis and use_existing_complaints:
 
-    from pathlib import Path
-    from src.nexus_engine import run_nexus_decision_engine_from_file
+    if complaints_dataset.startswith("Development"):
+        complaints_path = data_folder / "complaints_sample.csv"
+    else:
+        complaints_path = data_folder / "complaints.csv"
 
-    data_folder = Path(__file__).resolve().parent / "data"
+        # Use sample dataset if full dataset is unavailable
+        if not complaints_path.is_file():
+            complaints_path = data_folder / "complaints_sample.csv"
 
-   if complaints_dataset.startswith("Development"):
-    complaints_path = data_folder / "complaints_sample.csv"
-else:
-    complaints_path = data_folder / "complaints.csv"
 
     # Use the sample dataset when the full dataset is unavailable
     if not complaints_path.is_file():
